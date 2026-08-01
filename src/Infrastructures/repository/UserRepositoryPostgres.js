@@ -1,0 +1,43 @@
+import InvariantError from '../../Commons/exceptions/InvariantError.js';
+import RegisteredUser from '../../Domains/users/entities/RegisteredUser.js';
+import UserRepository from '../../Domains/users/UserRepository.js';
+
+class UserRepositoryPostgres extends UserRepository {
+  constructor(pool, idGenerator) {
+    super();
+    this._pool = pool;
+    this._idGenerator = idGenerator;
+  }
+
+  async verifyAvailableUsername(username) {
+    const query = {
+      text: 'SELECT username FROM users WHERE username = $1',
+      values: [username],
+    };
+
+    const result = await this._pool.query(query);
+
+    if (result.rows.length !== 0) {
+      throw new InvariantError('username sudah digunakan');
+    }
+
+    return 'verify oke';
+  }
+
+  async addUser(registerUser) {
+    const { username, password, fullname } = registerUser;
+    const id = `user-${this._idGenerator()}`;
+
+    const query = {
+      text: 'INSERT INTO users VALUES($1, $2, $3, $4) RETURNING id, username, fullname, password',
+      values: [id, username, password, fullname],
+    };
+
+    const result = await this._pool.query(query);
+    // console.log(`${result}`);
+
+    return new RegisteredUser({ ...result.rows[0] });
+  }
+}
+
+export default UserRepositoryPostgres;
