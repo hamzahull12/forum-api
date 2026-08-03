@@ -2,6 +2,7 @@ import express from 'express';
 import users from '../../Interfaces/http/api/users/index.js';
 import DomainErrorTranslator from '../../Commons/exceptions/DomainErrorTranslator.js';
 import ClientError from '../../Commons/exceptions/ClientError.js';
+import authentications from '../../Interfaces/http/api/authentications/index.js';
 
 const createServer = async (container) => {
   const app = express();
@@ -9,10 +10,13 @@ const createServer = async (container) => {
   app.use(express.json());
 
   app.use('/users', users(container));
+  app.use('/authentications', authentications(container));
 
   // Global error handler
   app.use((error, req, res, next) => {
     // bila response tersebut error, tangani sesuai kebutuhan
+
+    console.log(error);
     const translatedError = DomainErrorTranslator.translate(error);
 
     // penanganan client error secara internal.

@@ -1,13 +1,19 @@
+import { createContainer } from 'instances-container';
 import { nanoid } from 'nanoid';
 import bcrypt from 'bcrypt';
 import pool from './database/postgres/pool.js';
+import jwt from 'jsonwebtoken';
 
-import UserRepository from './repository/UserRepositoryPostgres.js';
+import UserRepository from '../Domains/users/UserRepository.js';
 import UserRepositoryPostgres from './repository/UserRepositoryPostgres.js';
 import AddUserUseCase from '../Applications/use_case/users_auth/AddUserUseCase.js';
 import PasswordHash from '../Applications/security/PasswordHash.js';
 import BcryptPasswordHash from './security/BcryptPasswordHash.js';
-import { createContainer } from 'instances-container';
+import AuthenticationRepositoryPostgres from './repository/AuthenticationRepositoryPostgres.js';
+import AuthenticationRepository from '../Domains/authentications/AuthenticationRepository.js';
+import AuthenticationTokenManager from '../Applications/security/AuthenticationTokenManager.js';
+import JwtTokenManager from './security/JwtTokenManager.js';
+import LoginUserUseCase from '../Applications/use_case/users_auth/LoginUserUseCase.js';
 
 const container = createContainer();
 
@@ -37,6 +43,28 @@ container.register([
       ],
     },
   },
+  {
+    key: AuthenticationRepository.name,
+    Class: AuthenticationRepositoryPostgres,
+    parameter: {
+      dependencies: [
+        {
+          concrete: pool,
+        },
+      ],
+    },
+  },
+  {
+    key: AuthenticationTokenManager.name,
+    Class: JwtTokenManager,
+    parameter: {
+      dependencies: [
+        {
+          concrete: jwt,
+        }
+      ],
+    },
+  },
 ]);
 
 container.register([
@@ -49,6 +77,31 @@ container.register([
         {
           name: 'userRepository',
           internal: UserRepository.name,
+        },
+        {
+          name: 'passwordHash',
+          internal: PasswordHash.name,
+        },
+      ],
+    },
+  },
+  {
+    key: LoginUserUseCase.name,
+    Class: LoginUserUseCase,
+    parameter: {
+      injectType: 'destructuring',
+      dependencies: [
+        {
+          name: 'userRepository',
+          internal: UserRepository.name,
+        },
+        {
+          name: 'authenticationRepository',
+          internal: AuthenticationRepository.name,
+        },
+        {
+          name: 'authenticationTokenManager',
+          internal: AuthenticationTokenManager.name,
         },
         {
           name: 'passwordHash',

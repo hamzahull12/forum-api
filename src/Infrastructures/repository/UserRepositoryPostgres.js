@@ -1,4 +1,5 @@
 import InvariantError from '../../Commons/exceptions/InvariantError.js';
+import NotFoundError from '../../Commons/exceptions/NotFoundError.js';
 import RegisteredUser from '../../Domains/users/entities/RegisteredUser.js';
 import UserRepository from '../../Domains/users/UserRepository.js';
 
@@ -37,6 +38,51 @@ class UserRepositoryPostgres extends UserRepository {
     // console.log(`${result}`);
 
     return new RegisteredUser({ ...result.rows[0] });
+  }
+
+  async getPasswordByUsername(username) {
+    const query = {
+      text: 'SELECT password FROM users WHERE username = $1',
+      values: [username],
+    };
+
+    const result = await this._pool.query(query);
+
+    if (!result.rowCount) {
+      throw new InvariantError('Username tidak ditemukan');
+    }
+
+    return result.rows[0].password;
+  }
+
+  async getUsername(userId) {
+    const result = await this._pool.query(
+      'SELECT username FROM users WHERE id = $1',
+      [userId],
+    );
+
+    if (result.rows.length === 0) {
+      throw new NotFoundError('user tidak ditemukan');
+    }
+
+    return result.rows[0].username;
+  }
+
+  async getIdByUsername(username) {
+    const query = {
+      text: 'SELECT id FROM users WHERE username = $1',
+      values: [username],
+    };
+
+    const result = await this._pool.query(query);
+
+    if (!result.rowCount) {
+      throw new InvariantError('user tidak ditemukan');
+    }
+
+    const { id } = result.rows[0];
+
+    return id;
   }
 }
 
