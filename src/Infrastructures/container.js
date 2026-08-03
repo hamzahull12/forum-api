@@ -14,6 +14,8 @@ import AuthenticationRepository from '../Domains/authentications/AuthenticationR
 import AuthenticationTokenManager from '../Applications/security/AuthenticationTokenManager.js';
 import JwtTokenManager from './security/JwtTokenManager.js';
 import LoginUserUseCase from '../Applications/use_case/users_auth/LoginUserUseCase.js';
+import RefreshTokenUseCase from '../Applications/use_case/users_auth/RefreshTokenUseCase.js';
+import LogoutUserUseCase from '../Applications/use_case/users_auth/LogoutUserUseCase.js';
 
 const container = createContainer();
 
@@ -106,6 +108,36 @@ container.register([
         {
           name: 'passwordHash',
           internal: PasswordHash.name,
+        },
+      ],
+    },
+  },
+  {
+    key: RefreshTokenUseCase.name,
+    Class: RefreshTokenUseCase,
+    parameter: {
+      injectType: 'destructuring',
+      dependencies: [
+        {
+          name: 'authenticationRepository',
+          internal: AuthenticationRepository.name,
+        },
+        {
+          name: 'authenticationTokenManager',
+          internal: AuthenticationTokenManager.name,
+        },
+      ],
+    },
+  },
+  {
+    key: LogoutUserUseCase.name,
+    Class: LogoutUserUseCase,
+    parameter: {
+      injectType: 'destructuring',
+      dependencies: [
+        {
+          name: 'authenticationRepository',
+          internal: AuthenticationRepository.name,
         },
       ],
     },

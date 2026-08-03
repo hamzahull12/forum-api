@@ -1,5 +1,6 @@
 import AuthenticationTokenManager from '../../Applications/security/AuthenticationTokenManager.js';
 import config from '../../Commons/config.js';
+import InvariantError from '../../Commons/exceptions/InvariantError.js';
 
 class JwtTokenManager extends AuthenticationTokenManager {
   constructor(jwt) {
@@ -13,6 +14,19 @@ class JwtTokenManager extends AuthenticationTokenManager {
 
   async createRefreshToken(payload) {
     return this._jwt.sign(payload, config.auth.refreshTokenKey);
+  }
+
+  async verifyRefreshToken(token) {
+    try {
+      this._jwt.verify(token, config.auth.refreshTokenKey);
+    } catch (error) {
+      throw new InvariantError('Refresh token tidak valid');
+    }
+  }
+
+  async decodePayload(token) {
+    const payload = this._jwt.decode(token);
+    return payload;
   }
 }
 
