@@ -16,6 +16,9 @@ import JwtTokenManager from './security/JwtTokenManager.js';
 import LoginUserUseCase from '../Applications/use_case/users_auth/LoginUserUseCase.js';
 import RefreshTokenUseCase from '../Applications/use_case/users_auth/RefreshTokenUseCase.js';
 import LogoutUserUseCase from '../Applications/use_case/users_auth/LogoutUserUseCase.js';
+import AddThreadUseCase from '../Applications/use_case/threads/AddThreadUseCase.js';
+import ThereadRepository from '../Domains/threads/ThreadRepository.js';
+import ThreadRepositoryPostgres from './repository/ThreadRepositoryPostgres.js';
 
 const container = createContainer();
 
@@ -64,6 +67,20 @@ container.register([
         {
           concrete: jwt,
         }
+      ],
+    },
+  },
+  {
+    key: ThereadRepository.name,
+    Class: ThreadRepositoryPostgres,
+    parameter: {
+      dependencies: [
+        {
+          concrete: pool,
+        },
+        {
+          concrete: nanoid,
+        },
       ],
     },
   },
@@ -138,6 +155,18 @@ container.register([
         {
           name: 'authenticationRepository',
           internal: AuthenticationRepository.name,
+        },
+      ],
+    },
+  },
+  {
+    key: AddThreadUseCase.name,
+    Class: AddThreadUseCase,
+    parameter: {
+      injectType: 'parameter',
+      dependencies: [
+        {
+          internal: ThereadRepository.name,
         },
       ],
     },

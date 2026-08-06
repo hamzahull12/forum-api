@@ -33,7 +33,7 @@ DomainErrorTranslator._directories = {
     new InvariantError('harus mengirimkan token refresh'),
   'DELETE_AUTHENTICATION_USE_CASE.PAYLOAD_NOT_MEET_DATA_TYPE_SPECIFICATION':
     new InvariantError('refresh token harus string'),
-  'REGISTERED_THREAD.NOT_CONTAIN_NEEDED_PROPERTY': new InvariantError(
+  'NEW_THREAD.NOT_CONTAIN_NEEDED_PROPERTY': new InvariantError(
     'payload thread tidak boleh kosong',
   ),
   'REGISTERED_THREAD.NOT_MEET_DATA_TYPE_SPECIFICATION': new InvariantError(
