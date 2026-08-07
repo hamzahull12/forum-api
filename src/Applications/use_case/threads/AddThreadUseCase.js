@@ -7,9 +7,14 @@ class AddThreadUseCase {
   }
 
   async execute(userId, useCasePayload) {
-    const newThread = new NewThread(useCasePayload);
+    try {
+      const newThread = new NewThread(useCasePayload);
 
-    return await this._threadRepository.addThread(userId, useCasePayload);
+      return await this._threadRepository.addThread(userId, newThread);
+    } catch (error) {
+      const getError = DomainErrorTranslator.translate(error);
+      throw getError;
+    }
   }
 }
 

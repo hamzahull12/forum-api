@@ -17,8 +17,11 @@ import LoginUserUseCase from '../Applications/use_case/users_auth/LoginUserUseCa
 import RefreshTokenUseCase from '../Applications/use_case/users_auth/RefreshTokenUseCase.js';
 import LogoutUserUseCase from '../Applications/use_case/users_auth/LogoutUserUseCase.js';
 import AddThreadUseCase from '../Applications/use_case/threads/AddThreadUseCase.js';
-import ThereadRepository from '../Domains/threads/ThreadRepository.js';
 import ThreadRepositoryPostgres from './repository/ThreadRepositoryPostgres.js';
+import ThreadRepository from '../Domains/threads/ThreadRepository.js';
+import CommentRepository from '../Domains/comments/CommentRepository.js';
+import CommentRepositoryPostgres from './repository/CommentRepositoryPostgres.js';
+import AddCommentUseCase from '../Applications/use_case/comments/AddCommentUseCase.js';
 
 const container = createContainer();
 
@@ -71,8 +74,22 @@ container.register([
     },
   },
   {
-    key: ThereadRepository.name,
+    key: ThreadRepository.name,
     Class: ThreadRepositoryPostgres,
+    parameter: {
+      dependencies: [
+        {
+          concrete: pool,
+        },
+        {
+          concrete: nanoid,
+        },
+      ],
+    },
+  },
+  {
+    key: CommentRepository.name,
+    Class: CommentRepositoryPostgres,
     parameter: {
       dependencies: [
         {
@@ -166,7 +183,24 @@ container.register([
       injectType: 'parameter',
       dependencies: [
         {
-          internal: ThereadRepository.name,
+          internal: ThreadRepository.name,
+        },
+      ],
+    },
+  },
+  {
+    key: AddCommentUseCase.name,
+    Class: AddCommentUseCase,
+    parameter: {
+      injectType: 'destructuring',
+      dependencies: [
+        {
+          name: 'threadRepository',
+          internal: ThreadRepository.name,
+        },
+        {
+          name: 'commentRepository',
+          internal: CommentRepository.name,
         },
       ],
     },

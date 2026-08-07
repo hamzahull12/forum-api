@@ -1,11 +1,25 @@
+import NotFoundError from '../../Commons/exceptions/NotFoundError.js';
 import AddedThread from '../../Domains/threads/entities/AddedThread.js';
-import ThereadRepository from '../../Domains/threads/ThreadRepository.js';
+import ThreadRepository from '../../Domains/threads/ThreadRepository.js';
 
-class ThreadRepositoryPostgres extends ThereadRepository {
+class ThreadRepositoryPostgres extends ThreadRepository {
   constructor(pool, idGenerator) {
     super();
     this._pool = pool;
     this._idGenerator = idGenerator;
+  }
+
+  async checkThreadAvailable(id) {
+    const query = {
+      text: 'SELECT id FROM threads WHERE id = $1',
+      values: [id],
+    };
+
+    const result = await this._pool.query(query);
+
+    if (!result.rowCount) {
+      throw new NotFoundError('Thread tidak ditemukan');
+    }
   }
 
   async addThread(userId, newThread) {

@@ -1,4 +1,4 @@
-class ThereadRepository {
+class ThreadRepository {
   async addThread(userId, newThread) {
     throw new Error('THREAD_REPOSITORY.METHOD_NOT_IMPLEMENTED');
   }
@@ -12,4 +12,4 @@ class ThereadRepository {
   }
 }
 
-export default ThereadRepository;
+export default ThreadRepository;
